@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>概念島嶼｜3D 教學地圖</title>
+<style>
+:root{color-scheme:dark;--bg:#090e19;--panel:#111b2a;--border:#29364a;--text:#f0f5fa;--muted:#9daec1;--accent:#7de6c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh}button{font:inherit;cursor:pointer}button:focus-visible,.point:focus-visible{outline:2px solid #a5f3dd;outline-offset:3px}
+.wrap{max-width:1620px;margin:auto;padding:23px 26px 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.eyebrow{font-size:11px;letter-spacing:.21em;color:var(--accent);font-weight:700;text-transform:uppercase}.top h1{font-size:25px;margin:6px 0 5px;letter-spacing:.02em}.subtitle{font-size:13px;color:var(--muted)}.top-right{display:flex;align-items:center;gap:10px}.tag{font-size:11px;border:1px solid var(--border);border-radius:30px;padding:8px 11px;color:var(--muted)}.main{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:17px;align-items:stretch}.map-shell{min-height:600px;position:relative;overflow:hidden;border:1px solid var(--border);background:radial-gradient(ellipse at 47% 39%,#25374c 0%,#132237 42%,#0d1828 78%);border-radius:18px}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas.dragging{cursor:grabbing}.map-title{position:absolute;pointer-events:none;left:23px;top:22px}.map-title span{display:block;color:#94a8bd;font-size:11px;letter-spacing:.2em}.map-title strong{display:block;font-size:20px;margin-top:6px}.map-tip{position:absolute;left:20px;bottom:20px;font-size:12px;color:#c0cfdb;background:#0b1625d8;border:1px solid #2a3d51;border-radius:10px;padding:10px 13px;pointer-events:none}.toolbar{position:absolute;right:19px;bottom:19px;display:flex;gap:7px}.tool{color:#dce9f1;background:#122338df;border:1px solid #405369;border-radius:11px;min-height:39px;min-width:39px;padding:0 11px;font-size:15px}.tool:hover{background:#1e3953}.side{display:flex;flex-direction:column;gap:14px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:19px}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-title h2{font-size:15px;margin:0}.mini{font-size:11px;color:#9fb0c1}.legend{display:flex;align-items:center;gap:9px;font-size:12px;color:#b8cad9;margin-bottom:12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}.locations{display:flex;flex-direction:column;gap:7px}.point{display:flex;text-align:left;align-items:center;gap:12px;width:100%;background:#172437;border:1px solid transparent;color:#d7e2ee;padding:11px;border-radius:11px;transition:.15s}.point:hover{background:#203148}.point.active{border-color:#6ceac3;background:#173a3c}.numb{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#0d1d29;font-size:12px;font-weight:800;background:var(--c)}.point .pname{font-size:13px;font-weight:650}.point .psub{font-size:11px;color:#a0afbd;margin-top:4px}.detail{flex:1}.detail-heading{display:flex;align-items:center;gap:10px;margin-bottom:13px}.detail-icon{display:grid;place-items:center;background:#213b45;color:#9af3d5;width:40px;height:40px;border-radius:11px;font-size:20px}.detail h3{margin:0;font-size:16px}.detail p{font-size:13px;color:#b0c1d0;line-height:1.8;margin:10px 0}.pill{font-size:11px;background:#183f3c;color:#a3f3dc;padding:5px 8px;border-radius:7px;display:inline-flex}.connections{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#c1cfda;gap:10px;margin-top:12px}.switch{border:1px solid #42665e;background:#1b4945;color:#9cefd4;padding:7px 12px;border-radius:9px}.switch.off{background:#1b2939;border-color:#3d4c60;color:#9cabbc}.footer{display:flex;justify-content:space-between;gap:14px;color:#8498ad;font-size:11px;padding:15px 3px 0}.footer b{color:#b2c3d2;font-weight:500} .key{border:1px solid #35485e;border-radius:5px;padding:2px 5px;font-family:monospace}.line-desc{margin:9px 0 0;font-size:11px;color:#8fa6b7;line-height:1.6}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}.map-shell{height:540px;min-height:0}.side{display:grid;grid-template-columns:1fr 1fr}.footer{flex-wrap:wrap}}@media(max-width:600px){.wrap{padding:16px 12px}.top{align-items:flex-start}.top h1{font-size:21px}.tag{display:none}.map-shell{height:440px}.map-title{top:17px;left:16px}.map-title strong{font-size:17px}.map-tip{font-size:10px;left:12px;bottom:12px;max-width:55%;padding:8px}.toolbar{right:10px;bottom:10px}.tool{min-height:35px;min-width:35px}.side{grid-template-columns:1fr}.panel{padding:15px}.footer{font-size:10px}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div><div class="eyebrow">INTERACTIVE LEARNING ATLAS / DEMO</div><h1>概念島嶼 <span style="color:#6fe6be">/</span> 港口物流</h1><div class="subtitle">把教材內容變成可探索的立體地圖 · Canvas 2D 立體投影</div></div><div class="top-right"><div class="tag">5 個地標 · 4 段單向道路</div></div></header>
+<main class="main"><section class="map-shell" aria-label="可互動的港口物流立體地圖"><canvas id="scene" aria-label="3D 立體投影地圖，可拖曳旋轉及滾輪縮放"></canvas><div class="map-title"><span>CONCEPT WORLD 01</span><strong>港灣運輸島</strong></div><div class="map-tip">拖曳旋轉 · 滾輪縮放 · 車輛沿路行駛</div><div class="toolbar"><button class="tool" id="zoomIn" title="放大" aria-label="放大">＋</button><button class="tool" id="zoomOut" title="縮小" aria-label="縮小">－</button><button class="tool" id="reset" title="重設視角">↺</button><button class="tool" id="motion" title="暫停車輛" aria-label="暫停車輛">⏸</button></div></section>
+<aside class="side"><section class="panel"><div class="section-title"><h2>探索地標</h2><span class="mini">01 — 05</span></div><div class="locations" id="locations"></div></section><section class="panel detail"><div class="section-title"><h2>概念說明</h2><span class="mini">CLICK A LANDMARK</span></div><div class="detail-heading"><div class="detail-icon" id="detailIcon">⚓</div><div><h3 id="detailName">港口碼頭</h3><span class="mini" id="detailEn">PORT TERMINAL</span></div></div><span class="pill" id="detailTag">物流起點</span><p id="detailText">貨輪進港後，貨物在碼頭卸載，進入港區物流作業流程。</p><div class="connections"><span>顯示道路方向</span><button id="connectionsToggle" class="switch" aria-pressed="true">已開啟</button></div><div class="line-desc">道路只有 ①→②→③→④→⑤，貨車依順序行駛；完成配送後從起點重新開始。</div></section></aside></main>
+<footer class="footer"><span><b>操作說明</b>　滑鼠拖曳旋轉　·　滾輪縮放　·　觸控拖曳　·　點擊地標</span><span>示範教材：港口物流（非真實港區配置）　 |　單檔 HTML · 不需 API Key</span></footer></div>
+<script>
+'use strict';
+const places=[
+{id:'port',name:'港口碼頭',en:'PORT TERMINAL',icon:'⚓',tag:'物流起點',desc:'貨輪進港後，貨物在碼頭卸載，進入港區物流作業流程。',x:-3.05,z:.9,h:1.33,w:1.18,d:1.05,color:'#61cfdf',roof:'#a1eaf2',short:'船舶卸貨'},
+{id:'custom',name:'海關查驗',en:'CUSTOMS',icon:'▣',tag:'查核程序',desc:'依貨物申報資料及相關規定進行查驗與通關，決定貨物能否進入下一環節。',x:-1.05,z:-1.7,h:1.60,w:1.12,d:1.08,color:'#8d97f6',roof:'#b8c1ff',short:'報關與查核'},
+{id:'storage',name:'物流倉儲',en:'WAREHOUSE',icon:'▤',tag:'貨物管理',desc:'貨物依類別進行暫存、分類與盤點，安排後續出貨順序。',x:2.05,z:-1.65,h:1.05,w:1.50,d:1.18,color:'#eda97a',roof:'#ffd4a5',short:'分類與存放'},
+{id:'dispatch',name:'運輸調度',en:'DISPATCH',icon:'⇄',tag:'運輸規劃',desc:'依目的地、運輸量與時程安排車輛和配送路線。',x:3.2,z:.85,h:1.34,w:1.12,d:1.02,color:'#e3c568',roof:'#fff1a7',short:'車輛與路線'},
+{id:'delivery',name:'目的地配送',en:'DELIVERY',icon:'⌂',tag:'配送完成',desc:'貨物透過陸路運輸送達目的地，完成港口物流流程。',x:0,z:3.0,h:1.03,w:1.10,d:1.02,color:'#76d7a4',roof:'#b1f4cb',short:'完成送達'}
+];
+const props=[
+ {type:'tree',x:-4.1,z:-2.4,s:.34,h:.54},{type:'tree',x:-4.35,z:-1.1,s:.3,h:.46},{type:'tree',x:-4.35,z:1.45,s:.38,h:.58},
+ {type:'tree',x:-3.95,z:2.65,s:.34,h:.5},{type:'tree',x:-2.6,z:3.45,s:.3,h:.44},{type:'tree',x:-.8,z:3.8,s:.34,h:.5},
+ {type:'tree',x:1.15,z:3.5,s:.34,h:.48},{type:'tree',x:3.55,z:2.6,s:.34,h:.52},{type:'tree',x:4.2,z:.3,s:.32,h:.5},
+ {type:'tree',x:3.9,z:-2.2,s:.34,h:.5},{type:'tree',x:1.4,z:-3.35,s:.31,h:.46},{type:'tree',x:-1.2,z:-3.35,s:.32,h:.48},
+ {type:'house',x:-2.15,z:2.05,w:.58,d:.46,h:.34,color:'#d6e8f5',roof:'#fbfbff'},{type:'house',x:-.15,z:2.2,w:.62,d:.48,h:.36,color:'#d7e1f7',roof:'#f7fdff'},
+ {type:'house',x:2.95,z:2.35,w:.56,d:.46,h:.34,color:'#f0e1cf',roof:'#fff0d4'},{type:'house',x:3.9,z:-.95,w:.48,d:.42,h:.3,color:'#dbe7da',roof:'#eef9e8'},
+ {type:'shed',x:1.1,z:-.15,w:.72,d:.5,h:.26,color:'#c9d3df',roof:'#eff5fb'},{type:'shed',x:-2.15,z:-.2,w:.66,d:.5,h:.25,color:'#d9d8cf',roof:'#f7f4e7'},
+ {type:'lamp',x:-2.45,z:1.45,h:.52},{type:'lamp',x:-1.55,z:.42,h:.5},{type:'lamp',x:-.45,z:-.65,h:.52},{type:'lamp',x:1.05,z:-1.65,h:.55},
+ {type:'lamp',x:2.15,z:-1.15,h:.54},{type:'lamp',x:2.85,z:-.1,h:.52},{type:'lamp',x:2.55,z:1.15,h:.5},{type:'lamp',x:1.15,z:2.15,h:.48},
+ {type:'container',x:-3.95,z:.15,w:.42,d:.26,h:.22,color:'#de6a76',roof:'#f49ca4'},{type:'container',x:-3.52,z:.15,w:.42,d:.26,h:.22,color:'#58bcd0',roof:'#8ad9e6'},
+ {type:'container',x:-3.08,z:.15,w:.42,d:.26,h:.22,color:'#7fbd67',roof:'#b5e1a2'},{type:'container',x:-3.52,z:-.22,w:.42,d:.26,h:.22,color:'#d9b760',roof:'#fae29c'},
+ {type:'portCrane',x:-3.72,z:1.58,h:1.05,color:'#7aa9bd'},{type:'bollard',x:-4.15,z:1.85},{type:'bollard',x:-4.15,z:1.28},{type:'bollard',x:-4.15,z:.72},
+ {type:'dockBox',x:-3.28,z:1.72,w:.28,d:.22,h:.18,color:'#b8c4d1',roof:'#e6eef5'},{type:'dockBox',x:-2.88,z:1.65,w:.24,d:.2,h:.16,color:'#96aab8',roof:'#d3dfe8'}
+];
+const links=[['port','custom'],['custom','storage'],['storage','dispatch'],['dispatch','delivery']];
+// One continuous road connecting stops 1→2→3→4→5. No branches and no loop road.
+const vehicleRoad=[
+  [-2.49,.43],[-2.08,-.16],[-1.52,-.89],
+  [-.28,-.86],[.75,-.90],[1.62,-.87],[2.47,-.88],
+  [3.01,-.24],[2.96,.27],[2.46,1.68],
+  [1.65,2.22],[.68,2.60]
+];
+const routeStopIndices=[0,2,6,8,11];
+const vehicles=[{offset:0,speed:.46,body:'#e7eef7',cab:'#50b7d2'}];
+const routeSegments=vehicleRoad.slice(0,-1).map((a,i)=>{
+ const b=vehicleRoad[i+1];
+ return {a,b,len:Math.hypot(b[0]-a[0],b[1]-a[1])};
+});
+const stopDuration=1;
+const tripPieces=[];
+let tripLength=0;
+tripPieces.push({type:'stop',start:tripLength,duration:stopDuration,point:vehicleRoad[0],angle:Math.atan2(routeSegments[0].b[1]-routeSegments[0].a[1],routeSegments[0].b[0]-routeSegments[0].a[0])});
+tripLength+=stopDuration;
+routeSegments.forEach((seg,i)=>{
+ const duration=seg.len/.46;
+ tripPieces.push({type:'travel',start:tripLength,duration,seg});
+ tripLength+=duration;
+ if(routeStopIndices.includes(i+1)){
+  const angle=Math.atan2(seg.b[1]-seg.a[1],seg.b[0]-seg.a[0]);
+  tripPieces.push({type:'stop',start:tripLength,duration:stopDuration,point:seg.b,angle});
+  tripLength+=stopDuration;
+ }
+});
+// After delivery the vehicle restarts at point 1; no extra road is drawn.
+function positionOnRoad(seconds){
+ const t=((seconds%tripLength)+tripLength)%tripLength;
+ for(const part of tripPieces){
+  if(t>=part.start+part.duration)continue;
+  if(part.type==='stop')return {x:part.point[0],z:part.point[1],angle:part.angle};
+  const u=(t-part.start)/part.duration,s=part.seg;
+  return {x:s.a[0]+(s.b[0]-s.a[0])*u,z:s.a[1]+(s.b[1]-s.a[1])*u,angle:Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0])};
+ }
+ return {x:vehicleRoad[0][0],z:vehicleRoad[0][1],angle:0};
+}
+
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+const state={yaw:-.55,zoom:1,selected:'port',showLinks:true,drag:false,downX:0,downY:0,moved:false,moving:true,driveTime:0,lastFrame:null};
+let W=900,H=600,dpr=1,hitAreas=[];
+const $=id=>document.getElementById(id);
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function rgba(hex,a){let s=hex.replace('#','');return 'rgba('+parseInt(s.slice(0,2),16)+','+parseInt(s.slice(2,4),16)+','+parseInt(s.slice(4,6),16)+','+a+')'}
+function project(x,y,z){let c=Math.cos(state.yaw),s=Math.sin(state.yaw),rx=x*c-z*s,rz=x*s+z*c;let scale=Math.min(W/14.5,H/11.3)*state.zoom;return {x:W*.5+rx*scale,y:H*.56+(rz*.51-y*1.02)*scale,depth:rz}}
+function poly(pts,fill,stroke,line=1){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
+function ln(a,b,color,width=2,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+function label(s,x,y,size=12,color='#e8f4fb',weight=600){ctx.font=weight+' '+size+'px Inter, "Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(s,x,y)}
+function shade(hex,delta){let s=hex.replace('#','');return '#'+[0,2,4].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(s.slice(i,i+2),16)*(1+delta)))).toString(16).padStart(2,'0')).join('')}
+function terrain(){const outline=[[-5.1,-3.6],[-4.2,-4.4],[1.7,-4.35],[4.65,-3.4],[5.15,-1.7],[5.05,3.15],[3.85,4.25],[-3.8,4.25],[-5.05,2.95],[-5.45,.2]];const top=outline.map(p=>project(p[0],0,p[1])),lower=outline.map(p=>project(p[0],-.48,p[1]));poly(lower,'#314f58','#456a6d',1.2);let faces=[];for(let i=0;i<outline.length;i++){let j=(i+1)%outline.length;faces.push({pts:[top[i],top[j],lower[j],lower[i]],depth:(top[i].depth+top[j].depth)/2,i})}faces.sort((a,b)=>a.depth-b.depth).forEach(f=>poly(f.pts,f.i%2?'#284b52':'#345862','#45646c',.7));poly(top,'#638979','#a1c5ae',2);const inner=[[-4.65,-3.2],[-3.95,-3.85],[1.45,-3.85],[4.25,-3],[4.6,-1.5],[4.55,2.8],[3.55,3.78],[-3.55,3.78],[-4.65,2.65],[-5,.25]].map(p=>project(p[0],.025,p[1]));poly(inner,'#638878','#769f87',1);
+// Vehicle service route, drawn at ground height.
+ vehicleRoad.slice(0,-1).forEach((a,i)=>{const b=vehicleRoad[i+1],pa=project(a[0],.055,a[1]),pb=project(b[0],.055,b[1]);ln(pa,pb,'#425c57',20*state.zoom);ln(pa,pb,'#8b9e98',15*state.zoom);ln(pa,pb,'#d8e1c4',1.25*state.zoom,[5,9]);});
+}
+function drawPrismPrimitive(p,selected=false,interactive=false){
+ const x=p.x,z=p.z,y=p.y ?? .13,w=p.w/2,d=p.d/2,h=p.h;
+ const corners=[[-w,-d],[w,-d],[w,d],[-w,d]];
+ const bot=corners.map(q=>project(x+q[0],y,z+q[1])),top=corners.map(q=>project(x+q[0],y+h,z+q[1]));
+ const viewer=[Math.sin(state.yaw),Math.cos(state.yaw)],normals=[[0,-1],[1,0],[0,1],[-1,0]],faces=[];
+ for(let i=0;i<4;i++){ const n=normals[i]; if(n[0]*viewer[0]+n[1]*viewer[1]<=.0001)continue; const j=(i+1)%4; faces.push({i,j,depth:(bot[i].depth+bot[j].depth)/2,side:i%2===1}); }
+ faces.sort((a,b)=>a.depth-b.depth);
+ ctx.save();ctx.shadowColor=selected?'#88ffe077':'#00000036';ctx.shadowBlur=selected?16:4;
+ faces.forEach(f=>poly([bot[f.i],bot[f.j],top[f.j],top[f.i]],f.side?shade(p.color,-.13):p.color,'#253b45',1));
+ poly(top,p.roof,selected?'#b8ffe9':'#def5e8',selected?2.4:1.05);ctx.restore();
+ if(interactive){const pts=top.concat(bot);const minX=Math.min(...pts.map(q=>q.x)),maxX=Math.max(...pts.map(q=>q.x));const minY=Math.min(...pts.map(q=>q.y)),maxY=Math.max(...pts.map(q=>q.y)); hitAreas.push({id:p.id,x:minX,y:minY,w:maxX-minX,h:maxY-minY,depth:project(x,0,z).depth});}
+}
+function drawHouse(p){
+ drawPrismPrimitive({x:p.x,z:p.z,y:.13,w:p.w,d:p.d,h:p.h,color:p.color,roof:p.roof},false,false);
+ const w=p.w/2,d=p.d/2,h=p.h,y=.13;
+ const roofLift=.15;
+ const bot=[[-w,-d],[w,-d],[w,d],[-w,d]].map(q=>project(p.x+q[0],y+h,p.z+q[1]));
+ const ridgeA=project(p.x,y+h+roofLift,p.z-d*.08), ridgeB=project(p.x,y+h+roofLift,p.z+d*.08);
+ const viewer=[Math.sin(state.yaw),Math.cos(state.yaw)];
+ ctx.save();ctx.shadowColor='#00000025';ctx.shadowBlur=3;
+ if(viewer[1]>0){poly([bot[0],bot[1],ridgeA],shade(p.roof,-.05),'#51636f',.9)}
+ if(viewer[1]<0){poly([bot[2],bot[3],ridgeB],shade(p.roof,-.08),'#51636f',.9)}
+ if(viewer[0]>0){poly([bot[1],bot[2],viewer[1]>0?ridgeA:ridgeB],shade(p.roof,-.13),'#51636f',.9)}
+ if(viewer[0]<0){poly([bot[3],bot[0],viewer[1]>0?ridgeA:ridgeB],shade(p.roof,-.15),'#51636f',.9)}
+ ctx.restore();
+ const door=project(p.x, y+.06, p.z+(viewer[1]>0?d:.01));
+ const door2=project(p.x, y+.24, p.z+(viewer[1]>0?d:.01));
+ ctx.strokeStyle='#4b5b69';ctx.lineWidth=1.1;ln(door,door2,'#445665',3.2);
+}
+function drawTree(t){
+ const trunk={x:t.x,z:t.z,y:.13,w:.08+t.s*.08,d:.08+t.s*.08,h:.16+t.s*.18,color:'#6a553a',roof:'#80694b'};
+ drawPrismPrimitive(trunk,false,false);
+ const c1=project(t.x,.13+t.h,t.z),c2=project(t.x-.12*t.s,.13+t.h*.78,t.z+.04),c3=project(t.x+.12*t.s,.13+t.h*.8,t.z-.03);
+ ctx.save();ctx.fillStyle='#2f7758';ctx.beginPath();ctx.arc(c2.x,c2.y,11*t.s*state.zoom+6,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#389566';ctx.beginPath();ctx.arc(c3.x,c3.y,12*t.s*state.zoom+7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#51b97c';ctx.beginPath();ctx.arc(c1.x,c1.y,13*t.s*state.zoom+8,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#a1f0bd22';ctx.lineWidth=1;ctx.stroke();ctx.restore();
+}
+function drawShed(p){ drawPrismPrimitive({x:p.x,z:p.z,y:.13,w:p.w,d:p.d,h:p.h,color:p.color,roof:p.roof},false,false);
+ const front=project(p.x,.13+p.h*.35,p.z+p.d/2); const back=project(p.x,.13+p.h*.35,p.z-p.d/2); ln(front,back,'#72879a',1.1,[3,3]); }
+function drawLamp(p){
+ const base=project(p.x,.13,p.z), top=project(p.x,.13+p.h,p.z), arm=project(p.x+.16,.13+p.h*.92,p.z);
+ ln(base,top,'#8ca8b8',2.4); ln(top,arm,'#8ca8b8',2);
+ ctx.beginPath(); ctx.arc(base.x,base.y,3.8,0,Math.PI*2); ctx.fillStyle='#6f8592'; ctx.fill();
+ ctx.beginPath(); ctx.arc(arm.x,arm.y,4.3,0,Math.PI*2); ctx.fillStyle='#ffe9a9'; ctx.fill();
+ ctx.beginPath(); ctx.arc(arm.x,arm.y,8,0,Math.PI*2); ctx.fillStyle='rgba(255,233,169,.18)'; ctx.fill();
+}
+function drawContainer(p){ drawPrismPrimitive({x:p.x,z:p.z,y:.13,w:p.w,d:p.d,h:p.h,color:p.color,roof:p.roof},false,false);
+ const a=project(p.x-p.w*.3,.13+p.h*.55,p.z+p.d/2), b=project(p.x+p.w*.3,.13+p.h*.55,p.z+p.d/2); ln(a,b,'#ffffff55',1.1,[2,2]); }
+// Each vehicle has a forward-facing cab, separate cargo box and four side wheels.
+function drawTruck(p){
+ // Solid, fully opaque 3D truck. Painter-order walls rather than broken face culling.
+ const c=Math.cos(p.angle),sn=Math.sin(p.angle),sideX=-sn,sideZ=c;
+ const viewer={x:Math.sin(state.yaw),z:Math.cos(state.yaw)};
+ function at(l,t,y){return project(p.x+c*l+sideX*t,y,p.z+sn*l+sideZ*t)}
+ function solidBox(l0,l1,t0,t1,y0,y1,base,roof){
+  const corners=[[l0,t0],[l1,t0],[l1,t1],[l0,t1]];
+  const lower=corners.map(q=>at(q[0],q[1],y0));
+  const upper=corners.map(q=>at(q[0],q[1],y1));
+  const walls=[];
+  for(let i=0;i<4;i++){
+   const j=(i+1)%4;
+   const dx=corners[j][0]-corners[i][0],dz=corners[j][1]-corners[i][1];
+   const nxLocal=dz,nzLocal=-dx;
+   const nxWorld=c*nxLocal+sideX*nzLocal,nzWorld=sn*nxLocal+sideZ*nzLocal;
+   const visibility=nxWorld*viewer.x+nzWorld*viewer.z;
+   const depth=(lower[i].depth+lower[j].depth)/2;
+   walls.push({i,j,depth,visibility});
+  }
+  // Paint every wall opaque, back-to-front, to ensure no see-through cutouts.
+  walls.sort((a,b)=>a.depth-b.depth);
+  walls.forEach(w=>{
+   const fill=w.visibility>0 ? shade(base,-.12) : shade(base,-.26);
+   poly([lower[w.i],lower[w.j],upper[w.j],upper[w.i]],fill,'#486071',.75);
+  });
+  poly(upper,roof,'#cbdbe5',.8);
+ }
+ // Camera-facing wheel side. Far wheels must be behind the opaque truck body.
+ const nearSign=(sideX*viewer.x+sideZ*viewer.z)>=0?1:-1;
+ function wheel(axle,side){
+   const center=at(axle,side*.267,.208);
+   const radius=Math.max(3,4.75*state.zoom);
+   ctx.save();
+   ctx.beginPath();ctx.arc(center.x,center.y,radius,0,Math.PI*2);
+   ctx.fillStyle='#18212b';ctx.fill();ctx.strokeStyle='#0b1520';ctx.lineWidth=1;ctx.stroke();
+   ctx.beginPath();ctx.arc(center.x,center.y,radius*.52,0,Math.PI*2);
+   ctx.fillStyle='#92a5b4';ctx.fill();
+   ctx.beginPath();ctx.arc(center.x,center.y,radius*.2,0,Math.PI*2);
+   ctx.fillStyle='#526676';ctx.fill();ctx.restore();
+ }
+ // Draw the farther pair first. The body will hide wheels behind it.
+ for(const axle of [-.34,.35])wheel(axle,-nearSign);
+ // Road contact, chassis, and solid cargo body.
+ const shadow=at(-.02,0,.13);
+ ctx.save();ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,18*state.zoom,6*state.zoom,0,0,Math.PI*2);ctx.fillStyle='#13232b88';ctx.fill();ctx.restore();
+ solidBox(-.51,.46,-.255,.255,.18,.27,'#394b5b','#5b6b7b');
+ solidBox(-.51,.14,-.245,.245,.26,.79,'#f3f6fa','#ffffff');
+ solidBox(.17,.48,-.23,.23,.25,.63,'#55b9d5','#8cd9eb');
+ const visibleSide=nearSign;
+ const sideT=visibleSide*.248;
+ poly([at(-.43,sideT,.48),at(-.15,sideT,.48),at(-.15,sideT,.52),at(-.43,sideT,.52)],'#51afc9',null);
+ poly([at(.483,-.175,.46),at(.483,.175,.46),at(.483,.175,.57),at(.483,-.175,.57)],'#234863','#c6ebf6',.9);
+ const winT=visibleSide*.234;
+ poly([at(.23,winT,.45),at(.42,winT,.45),at(.42,winT,.56),at(.23,winT,.56)],'#285977','#c6edf6',.8);
+ ln(at(.21,winT,.31),at(.21,winT,.43),'#24536f',1);
+ // Near wheels overlay only the bottom edge, never the upper cargo body.
+ for(const axle of [-.34,.35])wheel(axle,nearSign);
+ for(const t of [-.15,.15]){
+  const head=at(.49,t,.34),tail=at(-.52,t,.35);
+  ctx.beginPath();ctx.arc(head.x,head.y,2.3,0,Math.PI*2);ctx.fillStyle='#ffecb4';ctx.fill();
+  ctx.beginPath();ctx.arc(tail.x,tail.y,2.1,0,Math.PI*2);ctx.fillStyle='#ef6262';ctx.fill();
+ }
+}
+function drawPortCrane(p){
+ drawPrismPrimitive({x:p.x,z:p.z,y:.13,w:.12,d:.12,h:p.h,color:p.color,roof:'#a9d4e4'},false,false);
+ const top=project(p.x,.13+p.h,p.z), boom=project(p.x+.58,.13+p.h*.96,p.z-.04), cableTop=project(p.x+.48,.13+p.h*.96,p.z-.04), hook=project(p.x+.48,.13+p.h*.48,p.z-.04);
+ ln(top,boom,'#98c2d1',3); ln(cableTop,hook,'#a4c8d4',1.3); ctx.beginPath(); ctx.arc(hook.x,hook.y,3.5,0,Math.PI*2); ctx.fillStyle='#ffd890'; ctx.fill();
+}
+function drawBollard(p){ const q=project(p.x,.19,p.z), b=project(p.x,.13,p.z); ln(b,q,'#6f7c89',5); }
+function drawDockBox(p){ drawPrismPrimitive({x:p.x,z:p.z,y:.13,w:p.w,d:p.d,h:p.h,color:p.color,roof:p.roof},false,false); }
+function drawProp(p){ if(p.type==='tree') drawTree(p); else if(p.type==='house') drawHouse(p); else if(p.type==='shed') drawShed(p); else if(p.type==='lamp') drawLamp(p); else if(p.type==='container') drawContainer(p); else if(p.type==='portCrane') drawPortCrane(p); else if(p.type==='bollard') drawBollard(p); else if(p.type==='dockBox') drawDockBox(p); }
+function drawMarkers(){
+ const used=[];
+ [...places].sort((a,b)=>project(a.x,0,a.z).depth-project(b.x,0,b.z).depth).forEach(p=>{
+   const selected=p.id===state.selected;let marker=project(p.x,.13+p.h+.36,p.z);let tx=marker.x,ty=marker.y-33;
+   ctx.font='700 12px Inter, "Microsoft JhengHei",sans-serif';let lw=Math.max(75,ctx.measureText(p.name).width+22);
+   for(let n=0;n<6;n++) {if(!used.some(q=>tx-lw/2<q.r+8&&tx+lw/2>q.l-8&&ty-14<q.b+6&&ty+14>q.t-6))break;ty-=29}
+   used.push({l:tx-lw/2,r:tx+lw/2,t:ty-14,b:ty+14});
+   if(ty!==marker.y-33){ln({x:tx,y:ty+13},marker,'#8babb7a3',1)}
+   ctx.beginPath();ctx.arc(marker.x,marker.y,selected?17:14,0,Math.PI*2);
+   ctx.fillStyle=selected?'#a7f8d7':'#102338';ctx.fill();ctx.strokeStyle=selected?'#e2fff4':'#a4c4cc';ctx.lineWidth=1.5;ctx.stroke();
+   label('0'+(places.indexOf(p)+1),marker.x,marker.y,11,selected?'#17362d':'#d1e4eb',800);
+   ctx.fillStyle='#0b1b2de9';ctx.strokeStyle=selected?'#8feacb':'#4e6c79';ctx.lineWidth=1;
+   ctx.beginPath();ctx.roundRect(tx-lw/2,ty-13,lw,26,7);ctx.fill();ctx.stroke();
+   label(p.name,tx,ty,12,selected?'#a9f7de':'#e5eff5',700);
+ });
+}
+function arrows(){
+ if(!state.showLinks)return;
+ const ranges=[[0,2],[2,6],[6,8],[8,11]];
+ ranges.forEach(([a,b])=>{
+  const idx=Math.floor((a+b-1)/2);
+  const pa=vehicleRoad[idx],pb=vehicleRoad[idx+1];
+  const p1=project(pa[0],.085,pa[1]),p2=project(pb[0],.085,pb[1]);
+  const x=(p1.x+p2.x)/2,y=(p1.y+p2.y)/2;
+  const angle=Math.atan2(p2.y-p1.y,p2.x-p1.x);
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.fillStyle='#d5ffe7';ctx.strokeStyle='#365e56';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-5,-5.5);ctx.lineTo(-5,5.5);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ });
+}
+
+function grid(){let spacing=36*state.zoom;ctx.save();ctx.strokeStyle='#7998b210';ctx.lineWidth=1;for(let x=0;x<W;x+=spacing){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=spacing){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore();for(let i=0;i<12;i++){let p=project(-5.4+i*.9,-.45,4.7);ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,Math.PI*2);ctx.fillStyle='#7ab9d84d';ctx.fill()}}
+function draw(){ctx.clearRect(0,0,W,H);hitAreas=[];grid();ctx.save();ctx.translate(0,12);terrain();arrows();
+ const drawables=[...props.map(p=>({kind:'prop',item:p,depth:project(p.x,0,p.z).depth})),...places.map(p=>({kind:'place',item:p,depth:project(p.x,0,p.z).depth})),...vehicles.map(v=>{const pos=positionOnRoad(state.driveTime+v.offset);return {kind:'vehicle',item:{...pos,...v},depth:project(pos.x,0,pos.z).depth}})].sort((a,b)=>a.depth-b.depth);
+ drawables.forEach(obj=>{ if(obj.kind==='prop') drawProp(obj.item); else if(obj.kind==='vehicle') drawTruck(obj.item); else drawPrismPrimitive(obj.item,state.selected===obj.item.id,true); });
+ drawMarkers();ctx.restore()}
+function resize(){const rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function select(id){state.selected=id;const p=places.find(p=>p.id===id);$('detailIcon').textContent=p.icon;$('detailName').textContent=p.name;$('detailEn').textContent=p.en;$('detailTag').textContent=p.tag;$('detailText').textContent=p.desc;document.querySelectorAll('.point').forEach(el=>{let active=el.dataset.id===id;el.classList.toggle('active',active);el.setAttribute('aria-pressed',String(active))});draw()}
+$('locations').innerHTML=places.map((p,i)=>`<button type="button" class="point" data-id="${p.id}" aria-pressed="false"><span class="numb" style="--c:${p.color}">${i+1}</span><span><div class="pname">${p.name}</div><div class="psub">${p.short}</div></span></button>`).join('');document.querySelectorAll('.point').forEach(e=>e.addEventListener('click',()=>select(e.dataset.id)));
+canvas.addEventListener('pointerdown',e=>{state.drag=true;state.moved=false;state.downX=e.clientX;state.downY=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging')});
+canvas.addEventListener('pointermove',e=>{if(!state.drag)return;let dx=e.clientX-state.downX,dy=e.clientY-state.downY;if(Math.abs(dx)>2||Math.abs(dy)>2)state.moved=true;state.yaw+=dx*.008;state.downX=e.clientX;state.downY=e.clientY;draw()});
+canvas.addEventListener('pointerup',e=>{state.drag=false;canvas.classList.remove('dragging');if(state.moved)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top-12;let areas=hitAreas.filter(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h).sort((a,b)=>b.depth-a.depth);if(areas.length)select(areas[0].id)});
+canvas.addEventListener('pointercancel',()=>{state.drag=false;canvas.classList.remove('dragging')});
+canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom=clamp(state.zoom*(e.deltaY>0?.92:1.08),.62,1.6);draw()},{passive:false});
+$('zoomIn').onclick=()=>{state.zoom=clamp(state.zoom*1.16,.62,1.6);draw()};
+$('zoomOut').onclick=()=>{state.zoom=clamp(state.zoom/1.16,.62,1.6);draw()};
+$('reset').onclick=()=>{state.yaw=-.55;state.zoom=1;draw()};
+$('connectionsToggle').onclick=()=>{state.showLinks=!state.showLinks;let el=$('connectionsToggle');el.textContent=state.showLinks?'已開啟':'已關閉';el.classList.toggle('off',!state.showLinks);el.setAttribute('aria-pressed',String(state.showLinks));draw()};
+$('motion').onclick=()=>{state.moving=!state.moving;const b=$('motion');b.textContent=state.moving?'⏸':'▶';b.title=state.moving?'暫停車輛':'播放車輛';b.setAttribute('aria-label',b.title);state.lastFrame=null;draw()};
+function animate(now){if(state.lastFrame!==null&&state.moving){state.driveTime+=Math.min((now-state.lastFrame)/1000,.07)}state.lastFrame=now;if(state.moving)draw();requestAnimationFrame(animate)}
+document.addEventListener('visibilitychange',()=>{state.lastFrame=null});
+new ResizeObserver(resize).observe(canvas);select('port');requestAnimationFrame(animate);
+</script></body></html>
