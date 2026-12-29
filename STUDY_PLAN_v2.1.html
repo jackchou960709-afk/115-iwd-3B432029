@@ -76,7 +76,7 @@
 <footer class="footer">STUDY / PLAN · PERSONAL ACADEMIC WORKSPACE</footer>
 <div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeBtn" aria-label="關閉">×</button><h2 id="modalTitle">新增任務</h2><p>填寫作業或考試資訊，開始追蹤你的學習進度。</p><form id="taskForm"><label class="field">任務名稱<input id="taskName" maxlength="80" placeholder="例如：第五章習題" required></label><label class="field">任務類型<select id="taskType"><option value="assignment">作業</option><option value="exam">考試</option></select></label><label class="field">所屬科目<select id="taskSubject"><option>統計學</option><option>網頁設計</option><option>資料庫系統</option><option>程式設計</option><option>其他</option></select></label><label class="field">截止日期<input id="taskDate" type="date" required></label><label class="field">備註（選填）<textarea id="taskNote" maxlength="200" placeholder="例如：完成第 1～5 題"></textarea></label><button class="primary" type="submit">儲存任務</button></form></div></div>
 <script>
-const KEY='study-plan-demo-v1', SESSION_KEY='study-plan-study-sessions-v2';
+const KEY='study-plan-v2.1-tasks-v1', LEGACY_KEY='study-plan-demo-v1', SESSION_KEY='study-plan-study-sessions-v2';
 const subjects=['全部科目','統計學','網頁設計','資料庫系統','程式設計','其他'];
 const $=id=>document.getElementById(id);
 const safe=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,7 +89,16 @@ const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 const examples=[{id:1,name:'第五章機率習題',subject:'統計學',date:offset(2),note:'完成指定題目',done:false},{id:2,name:'個人網站版面設計',subject:'網頁設計',date:offset(5),note:'完成 RWD 排版',done:false},{id:3,name:'SQL 查詢練習',subject:'資料庫系統',date:offset(-1),note:'WHERE 與 GROUP BY',done:false},{id:4,name:'Java 方法練習',subject:'程式設計',date:offset(0),note:'方法與迴圈',done:true},{id:5,name:'統計學期末考（示例）',subject:'統計學',date:offset(4),note:'複習第七章及第八章',done:false,type:'exam'}].map(t=>({...t,demo:true,type:t.type||'assignment',completedAt:null}));
 let storeFailed=false;
 function getStore(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:fallback}catch{storeFailed=true;return fallback}}
-let tasks=getStore(KEY,examples).filter(t=>t&&Number.isFinite(Number(t.id))&&typeof t.name==='string'&&typeof t.date==='string').map(t=>({...t,id:Number(t.id),type:t.type==='exam'?'exam':'assignment',done:!!t.done,completedAt:t.completedAt||null,subject:t.subject||'其他',demo:!!t.demo}));
+function loadTasks(){
+ try{
+  if(localStorage.getItem(KEY)===null){
+   const legacy=localStorage.getItem(LEGACY_KEY);
+   if(legacy!==null&&Array.isArray(JSON.parse(legacy)))localStorage.setItem(KEY,legacy);
+  }
+ }catch{storeFailed=true}
+ return getStore(KEY,examples);
+}
+let tasks=loadTasks().filter(t=>t&&Number.isFinite(Number(t.id))&&typeof t.name==='string'&&typeof t.date==='string').map(t=>({...t,id:Number(t.id),type:t.type==='exam'?'exam':'assignment',done:!!t.done,completedAt:t.completedAt||null,subject:t.subject||'其他',demo:!!t.demo}));
 let sessions=getStore(SESSION_KEY,[]).filter(x=>x&&typeof x.date==='string'&&Number.isFinite(x.seconds)&&x.seconds>0);
 if(tasks.some(t=>t.demo)){const warning=document.createElement('div');warning.className='storage-warning';warning.style.background='#f5f5f5';warning.style.color='#555';warning.textContent='目前包含示例任務（已標記）。手動勾選完成後會計入年度操作紀錄；未手動完成的示例不會自動計入。';document.querySelector('header').after(warning)}
 const storageWarning=document.createElement('div');storageWarning.className='storage-warning';storageWarning.textContent='目前瀏覽器無法儲存資料，變更可能於重新整理後消失。';storageWarning.hidden=!storeFailed;document.querySelector('header').after(storageWarning);
